@@ -4,6 +4,9 @@ import entity.ShipType;
 import entity.item.ChameleonHull;
 
 import java.awt.Color;
+import java.awt.AlphaComposite;
+import java.awt.Composite;
+import java.awt.Graphics2D;
 import java.awt.Font;
 import java.awt.FontFormatException;
 import java.awt.FontMetrics;
@@ -24,6 +27,7 @@ import currency.ShopCatalog.Category;
 import shop.ShopController.SaveStatus;
 import shop.ShopProduct;
 import records.Achievement;
+import records.GhostTrack;
 import records.RecordsService;
 import records.RunRecord;
 import java.text.DateFormat;
@@ -316,6 +320,37 @@ public final class DrawManager {
                 if (image[i][j])
                     backBufferGraphics.drawRect(positionX + i * 2, positionY
                             + j * 2, 1, 1);
+    }
+
+    /** Draw-only replay: no entity is added to the game's collision or input lists. */
+    public void drawGhostReplay(final Screen screen, final Ship player, final GhostTrack ghost,
+            final long activeMillis, final int currentScore) {
+        if (ghost == null || ghost.getSampleCount() == 0) return;
+        int index = ghost.sampleIndexAt(activeMillis);
+        Graphics2D g = (Graphics2D) backBufferGraphics;
+        Composite previous = g.getComposite();
+        try {
+            g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.35f));
+            drawEntity(player, ghost.getPosition(index), player.getPositionY());
+        } finally {
+            g.setComposite(previous);
+        }
+        String label = ghostScoreLabel(ghost, activeMillis, currentScore);
+        g.setFont(fontRegular);
+        int width = g.getFontMetrics().stringWidth(label);
+        int x = Math.max(4, screen.getWidth() - width - 8);
+        int baseline = screen.getHeight() - 8;
+        g.setColor(new Color(0, 0, 0, 180));
+        g.fillRect(x - 3, baseline - g.getFontMetrics().getAscent(), width + 6,
+                g.getFontMetrics().getHeight());
+        g.setColor(Color.CYAN);
+        g.drawString(label, x, baseline);
+    }
+
+    static String ghostScoreLabel(final GhostTrack ghost, final long activeMillis, final int currentScore) {
+        long difference = (long) currentScore - ghost.scoreAt(activeMillis);
+        return "Ghost " + (difference >= 0 ? "+" : "") + difference
+                + (ghost.isFinishedAt(activeMillis) ? " END" : "");
     }
 
     /**
