@@ -1089,21 +1089,8 @@ public final class DrawManager {
         drawShopText(badge, x + 7, y + 12, 9, Color.GRAY, size - 14);
         backBufferGraphics.setColor(selected ? Color.GREEN : Color.WHITE);
         drawShopProductIcon(product, x + size / 2, y + 18);
-        ShipCosmetic cosmetic = ShipCosmetic.fromProductId(product.getId());
-        if (cosmetic != null) {
-            Font labelFont = new Font(Font.SANS_SERIF, Font.PLAIN, 10);
-            String label = cosmetic.getLabel();
-            if (labelFont.canDisplayUpTo(label) >= 0) label = cosmetic.getFallback();
-            while (labelFont.getSize() > 8 && backBufferGraphics.getFontMetrics(labelFont)
-                    .stringWidth(label) > size - 18)
-                labelFont = labelFont.deriveFont((float) labelFont.getSize() - 1);
-            backBufferGraphics.setFont(labelFont);
-            backBufferGraphics.setColor(selected ? Color.GREEN : Color.WHITE);
-            drawShopLabel(label, x + 9, y + 60, size - 18);
-        } else {
-            drawShopText(product.getName(), x + 9, y + 60, 11,
-                    selected ? Color.GREEN : Color.WHITE, size - 18);
-        }
+        drawShopText(product.getName(), x + 9, y + 60, 11,
+                selected ? Color.GREEN : Color.WHITE, size - 18);
         drawShopDescription(product.getDescription(), x + 9, y + 75, size - 18);
         backBufferGraphics.setColor(Color.DARK_GRAY);
         backBufferGraphics.drawLine(x + 9, y + size - 25, x + size - 9, y + size - 25);
@@ -1143,16 +1130,8 @@ public final class DrawManager {
     }
 
     public void drawCosmeticPurchasePraise(final Screen screen, final int y) {
-        String line = "您真有眼光，本店也是这么骗自己的。";
-        Font font = new Font(Font.SANS_SERIF, Font.PLAIN, 14);
         backBufferGraphics.setColor(Color.GREEN);
-        if (font.canDisplayUpTo(line) >= 0) {
-            drawShopCentered(screen, "Fine taste, pilot. We tell ourselves the same thing.", y);
-            return;
-        }
-        backBufferGraphics.setFont(font);
-        int width = backBufferGraphics.getFontMetrics().stringWidth(line);
-        backBufferGraphics.drawString(line, (screen.getWidth() - width) / 2, y);
+        drawShopCentered(screen, "Fine taste, pilot. We tell ourselves the same thing.", y);
     }
 
     /** Neutral placeholders until content owners supply agreed product artwork. */
