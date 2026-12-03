@@ -313,7 +313,7 @@ public final class DrawManager {
 
         boolean drawCosmetics = entity instanceof Ship && entity.getSpriteType() == SpriteType.Ship
                 && !((Ship) entity).isChameleonHullActive();
-        if (drawCosmetics && Core.ownsShipCosmetic(ShipCosmetic.USED_EXHAUST))
+        if (drawCosmetics && Core.showsShipCosmetic(ShipCosmetic.USED_EXHAUST))
             drawCosmeticIcon(ShipCosmetic.USED_EXHAUST, positionX + image.length,
                     positionY + image[0].length * 2 - 1);
 
@@ -323,7 +323,7 @@ public final class DrawManager {
                 if (image[i][j])
                     backBufferGraphics.drawRect(positionX + i * 2, positionY
                             + j * 2, 1, 1);
-        if (drawCosmetics && Core.ownsShipCosmetic(ShipCosmetic.NOSE_DECAL))
+        if (drawCosmetics && Core.showsShipCosmetic(ShipCosmetic.NOSE_DECAL))
             drawCosmeticIcon(ShipCosmetic.NOSE_DECAL, positionX + image.length, positionY + 1);
     }
 

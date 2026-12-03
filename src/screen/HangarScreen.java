@@ -7,6 +7,7 @@ import engine.Core;
 import engine.Cooldown;
 import entity.Ship;
 import entity.ShipType;
+import shop.ShipCosmetic;
 
 /** Lets the player customize the ship's color. */
 public class HangarScreen extends Screen {
@@ -54,6 +55,10 @@ public class HangarScreen extends Screen {
                 ShipCustomization.changeColor(1);
                 this.selectionCooldown.reset();
                 AudioManager.playSFX("audio/sfx/menu_move.wav");
+            } else if (toggleOwnedCosmetic(KeyEvent.VK_1, ShipCosmetic.USED_EXHAUST)
+                    || toggleOwnedCosmetic(KeyEvent.VK_2, ShipCosmetic.NOSE_DECAL)) {
+                this.selectionCooldown.reset();
+                AudioManager.playSFX("audio/sfx/menu_select.wav");
             } else if (this.inputManager.isKeyDown(KeyEvent.VK_ESCAPE)) {
                 this.returnCode = 1;
                 this.isRunning = false;
@@ -62,6 +67,13 @@ public class HangarScreen extends Screen {
         }
 
         draw();
+    }
+
+    private boolean toggleOwnedCosmetic(final int key, final ShipCosmetic cosmetic) {
+        if (!this.inputManager.isKeyDown(key) || !Core.ownsShipCosmetic(cosmetic))
+            return false;
+        ShipCustomization.toggleEquipped(cosmetic);
+        return true;
     }
 
     private void draw() {
@@ -78,8 +90,18 @@ public class HangarScreen extends Screen {
         this.drawManager.drawCenteredRegularString(this,
                 "Color: " + ShipCustomization.getColorName(),
                 this.getHeight() / 2 + 45);
+        int line = this.getHeight() / 2 + 65;
+        int number = 1;
+        for (ShipCosmetic cosmetic : ShipCosmetic.values()) {
+            if (Core.ownsShipCosmetic(cosmetic)) {
+                this.drawManager.drawCenteredRegularString(this, number + ": " + cosmetic.getLabel()
+                        + (ShipCustomization.isEquipped(cosmetic) ? " [On]" : " [Off]"), line);
+                line += 18;
+            }
+            number++;
+        }
         if (this.fromShop)
-            this.drawManager.drawCosmeticPurchasePraise(this, this.getHeight() / 2 + 83);
+            this.drawManager.drawCosmeticPurchasePraise(this, line + 10);
         this.drawManager.drawCenteredRegularString(this,
                 "Left/Right: change color",
                 this.getHeight() - 60);

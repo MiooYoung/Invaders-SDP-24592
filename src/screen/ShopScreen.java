@@ -175,7 +175,9 @@ public class ShopScreen extends Screen {
 
         if (lastProductAvailableByDefault || lastResult == PurchaseResult.SUCCESS) {
             AudioManager.playSFX("audio/sfx/shop_successful_purchase.wav");
-            if (lastResult == PurchaseResult.SUCCESS && ShipCosmetic.fromProductId(product.getId()) != null) {
+            ShipCosmetic bought = ShipCosmetic.fromProductId(product.getId());
+            if (lastResult == PurchaseResult.SUCCESS && bought != null) {
+                ShipCustomization.equip(bought);
                 pendingCosmeticPreview = true;
                 previewSavedCosmetic();
             }

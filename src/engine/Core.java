@@ -42,6 +42,7 @@ import screen.PlayerRecordsScreen;
 import campaign.CampaignStageData;
 import campaign.CampaignManager;
 import screen.SettingsScreen;
+import screen.ShipCustomization;
 import screen.ControlsSettingsScreen;
 import screen.GameplaySettingsScreen;
 import shop.ShopController;
@@ -575,6 +576,11 @@ public final class Core {
 
 	public static boolean ownsShipCosmetic(final ShipCosmetic cosmetic) {
 		return shopController != null && shopController.ownsCosmetic(cosmetic);
+	}
+
+	/** True when the cosmetic is owned and not taken off in the Hangar. */
+	public static boolean showsShipCosmetic(final ShipCosmetic cosmetic) {
+		return ownsShipCosmetic(cosmetic) && ShipCustomization.isEquipped(cosmetic);
 	}
 
 	/**

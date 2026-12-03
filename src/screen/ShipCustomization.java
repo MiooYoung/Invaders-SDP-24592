@@ -1,6 +1,10 @@
 package screen;
 
 import java.awt.Color;
+import java.util.EnumSet;
+import java.util.Set;
+
+import shop.ShipCosmetic;
 
 /** Stores the player's visual ship customization for the current session. */
 public final class ShipCustomization {
@@ -24,6 +28,7 @@ public final class ShipCustomization {
     };
 
     private static int selectedColorIndex;
+    private static final Set<ShipCosmetic> UNEQUIPPED = EnumSet.noneOf(ShipCosmetic.class);
 
     private ShipCustomization() {
     }
@@ -43,5 +48,20 @@ public final class ShipCustomization {
 
         selectedColorIndex = (selectedColorIndex + direction + COLORS.length)
                 % COLORS.length;
+    }
+
+    /** Owned cosmetics start equipped; the Hangar can take them off for this session. */
+    public static boolean isEquipped(final ShipCosmetic cosmetic) {
+        return !UNEQUIPPED.contains(cosmetic);
+    }
+
+    public static void toggleEquipped(final ShipCosmetic cosmetic) {
+        if (!UNEQUIPPED.remove(cosmetic))
+            UNEQUIPPED.add(cosmetic);
+    }
+
+    /** Re-equips everything; buying a cosmetic shows it straight away. */
+    public static void equip(final ShipCosmetic cosmetic) {
+        UNEQUIPPED.remove(cosmetic);
     }
 }
