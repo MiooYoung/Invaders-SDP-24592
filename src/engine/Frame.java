@@ -43,6 +43,9 @@ public class Frame extends JFrame {
 		this.height = height - insets.top + insets.bottom;
 		setTitle("Invaders");
 
+		// Swing uses Tab for focus traversal and never delivers it to key
+		// listeners; the results screen uses Tab to open the stage report (KAN-30).
+		setFocusTraversalKeysEnabled(false);
 		addKeyListener(Core.getInputManager());
 		getContentPane().addMouseListener(Core.getInputManager());
 		getContentPane().addMouseMotionListener(Core.getInputManager());

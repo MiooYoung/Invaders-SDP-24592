@@ -2018,7 +2018,7 @@ public final class DrawManager {
     public void drawRecordsPage(final Screen screen, final RecordsService service,
             final int tab, final int achievementPage, final RunRecord report, final int selectedRun) {
         if (tab == 0 && report != null) {
-            drawStageReport(screen, report, service);
+            drawStageReport(screen, report, service, "Esc: run list");
             return;
         }
         backBufferGraphics.setColor(Color.GREEN);
@@ -2082,19 +2082,27 @@ public final class DrawManager {
     }
 
     private void drawStageReport(final Screen screen, final RunRecord run,
-            final RecordsService service) {
+            final RecordsService service, final String backHint) {
         final RecordsService recordsService = service == null ? Core.getRecordsService() : service;
+        final int line = fontRegularMetrics.getHeight();
         backBufferGraphics.setColor(Color.GREEN);
         drawCenteredBigString(screen, "Stage Report", screen.getHeight() / 9);
         backBufferGraphics.setColor(Color.GRAY);
-        drawCenteredRegularString(screen, "Esc: run list", screen.getHeight() / 6);
-        int y = screen.getHeight() / 6 + fontRegularMetrics.getHeight() * 2;
+        drawCenteredRegularString(screen, backHint, screen.getHeight() / 6);
+        int y = screen.getHeight() / 6 + line * 2;
         if (run.getStages().isEmpty()) {
-            drawCenteredRegularString(screen, "No per-stage data (older run or non-campaign mode).", y);
+            drawCenteredRegularString(screen, "No stage data for this run.", y);
             return;
         }
-        drawCenteredRegularString(screen, "Bars: duration / accuracy / defeats vs personal best for each stage.", y);
-        y += fontRegularMetrics.getHeight();
+        drawCenteredRegularString(screen, "Bars: time / accuracy / defeats", y);
+        y += line;
+        drawCenteredRegularString(screen, "A full bar matches your best.", y);
+        y += line + 6;
+        // One text line and one row of three side-by-side bars per stage keeps
+        // all seven Campaign stages on screen at 432x490.
+        final int barWidth = screen.getWidth() / 5;
+        final int gap = 8;
+        final int left = (screen.getWidth() - barWidth * 3 - gap * 2) / 2;
         for (records.StageRecord stage : run.getStages()) {
             long bestDuration = stage.getActiveDurationMillis();
             int bestEnemies = stage.getEnemiesDefeated();
@@ -2106,22 +2114,24 @@ public final class DrawManager {
                         bestEnemies = Math.max(bestEnemies, saved.getEnemiesDefeated());
                         bestAccuracy = Math.max(bestAccuracy, saved.getAccuracy());
                     }
-            String row = String.format(Locale.ROOT, "Stage %d   %.1fs   %.0f%%   %d defeated",
+            String row = String.format(Locale.ROOT, "Stage %d  %.1fs  %.0f%%  %d defeated",
                     stage.getStageNumber(), stage.getActiveDurationMillis() / 1000.0,
                     stage.getAccuracy() * 100, stage.getEnemiesDefeated());
+            backBufferGraphics.setColor(Color.WHITE);
             drawCenteredRegularString(screen, row, y);
-            y += fontRegularMetrics.getHeight();
-            drawMetricBar(screen, bestDuration, stage.getActiveDurationMillis(), y);
-            y += 9;
-            drawMetricBar(screen, Math.round(stage.getAccuracy() * 1000), Math.round(bestAccuracy * 1000), y);
-            y += 9;
-            drawMetricBar(screen, stage.getEnemiesDefeated(), bestEnemies, y);
-            y += fontRegularMetrics.getHeight() + 4;
+            int barTop = y + 6;
+            // Shorter time is better, so its bar is best / current.
+            drawMetricBar(left, barWidth, bestDuration, stage.getActiveDurationMillis(), barTop);
+            drawMetricBar(left + barWidth + gap, barWidth, Math.round(stage.getAccuracy() * 1000),
+                    Math.round(bestAccuracy * 1000), barTop);
+            drawMetricBar(left + (barWidth + gap) * 2, barWidth, stage.getEnemiesDefeated(),
+                    bestEnemies, barTop);
+            y += line + 14;
         }
     }
 
     public void drawRunStageReport(final Screen screen, final RunRecord run) {
-        drawStageReport(screen, run, null);
+        drawStageReport(screen, run, null, "Tab: back to results");
     }
 
     public void drawStageReportHint(final Screen screen) {
@@ -2130,13 +2140,14 @@ public final class DrawManager {
                 screen.getHeight() - fontRegularMetrics.getHeight() * 2);
     }
 
-    private void drawMetricBar(final Screen screen, final long value, final long max, final int y) {
-        int width = Math.max(1, Math.min(screen.getWidth() / 2,
-                (int) (screen.getWidth() / 2.0 * value / Math.max(1, max))));
+    private void drawMetricBar(final int x, final int width, final long value,
+            final long max, final int top) {
+        int filled = Math.max(1, Math.min(width,
+                (int) (width * (double) value / Math.max(1L, max))));
         backBufferGraphics.setColor(Color.DARK_GRAY);
-        backBufferGraphics.fillRect(screen.getWidth() / 4, y - 6, screen.getWidth() / 2, 6);
+        backBufferGraphics.fillRect(x, top, width, 6);
         backBufferGraphics.setColor(Color.CYAN);
-        backBufferGraphics.fillRect(screen.getWidth() / 4, y - 6, width, 6);
+        backBufferGraphics.fillRect(x, top, filled, 6);
     }
 
     /** Approximate beat length of the team theme, used to animate the now-playing line. */
