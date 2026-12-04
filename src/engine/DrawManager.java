@@ -25,6 +25,7 @@ import currency.PlayerAssetsState;
 import currency.ShopCatalog.Category;
 import shop.ShopController.SaveStatus;
 import shop.ShopProduct;
+import shop.ShipCosmetic;
 import records.Achievement;
 import records.RecordsService;
 import records.RunRecord;
@@ -312,12 +313,33 @@ public final class DrawManager {
             image = ChameleonHull.getBallSprite();
         }
 
+        boolean drawCosmetics = entity instanceof Ship && entity.getSpriteType() == SpriteType.Ship
+                && !((Ship) entity).isChameleonHullActive();
+        if (drawCosmetics && Core.showsShipCosmetic(ShipCosmetic.USED_EXHAUST))
+            drawCosmeticIcon(ShipCosmetic.USED_EXHAUST, positionX + image.length,
+                    positionY + image[0].length * 2 - 1);
+
         backBufferGraphics.setColor(entity.getColor());
         for (int i = 0; i < image.length; i++)
             for (int j = 0; j < image[i].length; j++)
                 if (image[i][j])
                     backBufferGraphics.drawRect(positionX + i * 2, positionY
                             + j * 2, 1, 1);
+        if (drawCosmetics && Core.showsShipCosmetic(ShipCosmetic.NOSE_DECAL))
+            drawCosmeticIcon(ShipCosmetic.NOSE_DECAL, positionX + image.length, positionY + 1);
+    }
+
+    private void drawCosmeticIcon(final ShipCosmetic cosmetic, final int x, final int y) {
+        if (cosmetic == ShipCosmetic.USED_EXHAUST) {
+            backBufferGraphics.setColor(Color.ORANGE);
+            backBufferGraphics.fillRect(x - 3, y, 6, 4);
+            backBufferGraphics.setColor(Color.YELLOW);
+            backBufferGraphics.fillRect(x - 1, y + 3, 2, 4);
+        } else {
+            backBufferGraphics.setColor(Color.MAGENTA);
+            backBufferGraphics.fillPolygon(new int[] { x, x + 3, x, x - 3 },
+                    new int[] { y, y + 3, y + 6, y + 3 }, 4);
+        }
     }
 
     /**
@@ -1095,6 +1117,11 @@ public final class DrawManager {
     }
 
     private void drawShopProductIcon(ShopProduct product, int centerX, int y) {
+        ShipCosmetic cosmetic = ShipCosmetic.fromProductId(product.getId());
+        if (cosmetic != null) {
+            drawCosmeticIcon(cosmetic, centerX, y + 11);
+            return;
+        }
         if (product.getShipType() != null) {
             boolean[][] sprite = ShipSprites.forType(product.getShipType());
             backBufferGraphics.setColor(Color.WHITE);
@@ -1118,6 +1145,11 @@ public final class DrawManager {
         case RELOADER -> Icon.UPGRADE_RELOADER;
         };
         drawIcon(icon, centerX - icon.getWidth(), y, 2);
+    }
+
+    public void drawCosmeticPurchasePraise(final Screen screen, final int y) {
+        backBufferGraphics.setColor(Color.GREEN);
+        drawShopCentered(screen, "Fine taste, pilot. We tell ourselves the same thing.", y);
     }
 
     /** Neutral placeholders until content owners supply agreed product artwork. */
