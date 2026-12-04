@@ -91,3 +91,86 @@ Addressed the stale-best case from [the PR #21 review](https://github.com/clover
 Full verification: `gradlew.bat --offline --no-daemon check jar --console=plain` passed on JDK 17: 454 JUnit cases discovered, 453 passed, 1 existing symbolic-link case skipped, 0 failures/errors; all 32 standalone suites, Spotless, JaCoCo reporting and JAR packaging passed. `git diff --check` passed.
 
 The KAN-28 HUD/rendering handoff and full-game acceptance remain pending.
+
+## Shared storage repair sync (2026-12-04)
+
+Synchronized `GhostStore`, `GhostTrack`, and the 14-case `GhostStoreTest` exactly
+with PR #17 at `09b2ff9`. This brings bounded reads before properties parsing,
+empty-track and negative-position rejection, and a failed future for saves queued
+after closing the store. Invalid files remain on disk and only disable the ghost.
+
+`RecordsService` now uses `GhostStore.MAX_FILE_BYTES` for its preflight check,
+so it accepts the same files as the shared store. The existing empty-file fixture
+is written directly because constructing an empty `GhostTrack` is now invalid.
+A new service-level regression pads a valid ghost to the exact shared byte limit:
+it failed before unifying the limits and passes afterward.
+
+Validation on Windows / JDK 17:
+
+- `gradlew.bat --offline --no-daemon check jar` passed on this branch:
+  486 JUnit cases discovered, 485 passed, 1 skipped, 0 failures/errors.
+- The same command passed on a clean test merge with main `a7f279d`:
+  499 JUnit cases discovered, 498 passed, 1 skipped, 0 failures/errors.
+- Both runs passed all 32 standalone suites, Spotless, JaCoCo reporting and JAR
+  packaging. The skip is the existing environment-dependent symbolic-link case.
+- Test merges with both main and PR #17 at `09b2ff9` were conflict-free.
+
+PR #17 retains its separate profile-backup recovery change and tests. At this sync
+point the run-end timing review was still open; the follow-up below addresses it.
+KAN-28 visual acceptance remains pending.
+
+## Actual ghost run-end time (2026-12-04)
+
+Addresses the [early END review on PR #17](https://github.com/clover0409/Invaders-SDP-24592/pull/17#issuecomment-7396956780)
+in PR #21's recorder and shared storage classes. A run ending at 175 ms with its
+last regular sample at 100 ms now keeps the sampled score through 174 ms, and
+switches to its final score and END at 175 ms. An end exactly on a sample boundary
+also switches at that boundary, including a zero-duration completed run.
+
+- `GhostRecorder` retains `RunRecord.getActiveDurationMillis()`, using the existing
+  RunSession clock that excludes pauses and ending effects. The binary preview
+  reader also retains the duration already present in its header.
+- New callers use `new GhostTrack(mode, runId, finalScore, durationMillis, xs, scores)`.
+  The actual duration must include every sample and match the accepted completed
+  record. It participates in track equality and read-back verification.
+- Properties version 1 gains an optional `duration.ms` field. Exact-duration tracks
+  round-trip it; malformed or too-short durations disable the ghost and leave the
+  file untouched. This is an additive field, so the filenames and version remain
+  compatible with the shared properties format.
+- The old five-argument constructor remains available as a deprecated compatibility
+  API. Old properties without the field remain readable and retain their previous
+  approximate timing, indicated by `hasExactDuration() == false`; an actual end
+  cannot be reconstructed from those samples alone. New recordings use exact time.
+- Existing KAN-28 calls to `scoreAt` and `isFinishedAt` work unchanged. A temporary
+  test merge with PR #28 verifies its actual HUD label before and at 175 ms.
+
+Validation on Windows / JDK 17:
+
+- All six initial timing regressions failed before the fix and passed afterward.
+  The complete `GhostEndTimingTest` has 11 passing cases, including both modes
+  after restart, binary preview timing, legacy properties, invalid metadata and
+  mismatched completion durations.
+- `gradlew.bat --offline --no-daemon check jar` passed on the PR branch:
+  497 JUnit cases, 496 passed, 1 existing symbolic-link skip, 0 failures/errors.
+- The same command passed on the clean main `a7f279d` test merge:
+  510 JUnit cases, 509 passed, the same 1 skip, 0 failures/errors.
+- Both complete runs passed all 32 standalone suites, Spotless, JaCoCo reporting
+  and JAR packaging. `git diff --check` passed.
+- The clean PR #28 test merge passed all 13 selected timing/rendering/label cases
+  and Spotless. The extra label test exists only in the temporary verification
+  checkout; this follow-up does not modify PR #28.
+
+PR #17 was merged into main as `906cc18`, and that main was integrated into this
+branch. The two shared-file conflicts in `GhostTrack` and `GhostStore` were
+resolved by keeping this branch's exact-duration implementation, including the
+earlier storage repairs. PR #17's profile-backup recovery change and its 10-case
+`ProfileRecoveryTest` were retained alongside this branch's profile-mode metadata.
+The timing issue has one shared implementation; no duplicate fix in #17 is needed.
+Full manual gameplay, HUD placement acceptance and profile-v2 integration remain
+separate work.
+
+Post-merge verification on this actual branch after integrating main `906cc18`:
+`gradlew.bat --offline --no-daemon check jar` passed on Windows / JDK 17 with
+520 JUnit cases (516 passed, 4 skipped, 0 failures/errors), all 32 standalone
+suites, Spotless, JaCoCo reporting and JAR packaging. The four skips are the
+existing symbolic-link case and the three POSIX-permission recovery cases.

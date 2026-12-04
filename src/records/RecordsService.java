@@ -29,8 +29,6 @@ public final class RecordsService {
             EnumSet.of(Achievement.FIRST_RUN, Achievement.FIRST_ENEMY,
                     Achievement.TWENTY_ENEMIES, Achievement.SIXTY_SECONDS,
                     Achievement.BEAT_HIGH_SCORE, Achievement.SURVIVAL_CHALLENGE));
-    // A sample line uses at most 38 UTF-8 bytes, including its index, signed ints and CRLF.
-    private static final long MAX_GHOST_FILE_BYTES = 38L * GhostTrack.MAX_SAMPLES + 64 * 1024;
     private final ProfileStore store;
     private final GhostStore ghostStore;
     private final Map<RunMode, GhostTrack> ghosts = new java.util.EnumMap<>(RunMode.class);
@@ -106,7 +104,7 @@ public final class RecordsService {
     private GhostTrack readGhost(final Path profile, final RunMode mode) throws IOException {
         GhostTrack.Mode ghostMode = mode.ghostMode();
         try {
-            if (Files.size(this.ghostStore.fileFor(ghostMode)) > MAX_GHOST_FILE_BYTES)
+            if (Files.size(this.ghostStore.fileFor(ghostMode)) > GhostStore.MAX_FILE_BYTES)
                 throw new IOException("Ghost file exceeds the size limit.");
         } catch (NoSuchFileException missing) {
             return LegacyGhostReader.read(profile, mode);
@@ -175,6 +173,8 @@ public final class RecordsService {
                 || !candidate.getRunId().equals(record.getRunId())
                 || candidate.getFinalScore() != record.getScore()
                 || candidate.getSampleCount() == 0
+                || (candidate.hasExactDuration()
+                        && candidate.getDurationMillis() != record.getActiveDurationMillis())
                 || candidate.getDurationMillis() > record.getActiveDurationMillis()))
             throw new IllegalArgumentException("Ghost must match the completed record.");
         if (candidate != null && !record.getRunId().equals(this.activeRunId))
@@ -215,6 +215,14 @@ public final class RecordsService {
 
     /** Returns only this victory's unlocks, leaving regular-run feedback untouched. */
     public synchronized List<Achievement> completeSurvivalChallengeWithUnlocks() {
+        return completeSurvivalChallengeWithUnlocks(-1);
+    }
+
+    /**
+     * Like {@link #completeSurvivalChallengeWithUnlocks()}, and a clear with zero shots fired
+     * also unlocks the hidden Cosmic Pacifist title. A negative count means "unknown".
+     */
+    public synchronized List<Achievement> completeSurvivalChallengeWithUnlocks(final int shotsFired) {
         if (this.closed) return Collections.emptyList();
         boolean hadCompletionist = this.unlockTimes.containsKey(Achievement.ALL_ACHIEVEMENTS.getId());
         List<Achievement> unlocked = new ArrayList<Achievement>();
@@ -222,6 +230,8 @@ public final class RecordsService {
             unlocked.add(Achievement.SURVIVAL_CHALLENGE);
         if (!hadCompletionist && this.unlockTimes.containsKey(Achievement.ALL_ACHIEVEMENTS.getId()))
             unlocked.add(Achievement.ALL_ACHIEVEMENTS);
+        if (shotsFired == 0 && unlock(Achievement.SURVIVAL_PACIFIST, System.currentTimeMillis(), false))
+            unlocked.add(Achievement.SURVIVAL_PACIFIST);
         return Collections.unmodifiableList(unlocked);
     }
 
