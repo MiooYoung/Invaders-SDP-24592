@@ -14,6 +14,7 @@ import audio.AudioManager;
 import records.RunSession;
 import records.Achievement;
 import records.RecordsService;
+import event.DefeatedEnemyType;
 import event.EnemyDefeatedEvent;
 import event.BulletMissedEvent;
 import event.PlayerHitEvent;
@@ -136,7 +137,8 @@ public class InfiniteGameScreen extends Screen {
 				new GameplayEventListener<EnemyDefeatedEvent>() {
 			public void onEvent(final EnemyDefeatedEvent event) {
 				if (recordsService != null && !gameOver && !abandoned)
-					recordsService.enemyDefeated(event.getRunId(), event.getEventId());
+					recordsService.enemyDefeated(event.getRunId(), event.getEventId(),
+							event.getEnemyType() == DefeatedEnemyType.BONUS);
 			}
 		});
 
@@ -376,6 +378,10 @@ public class InfiniteGameScreen extends Screen {
 
 		drawManager.drawEntity(this.ship, this.ship.getPositionX(),
 				this.ship.getPositionY());
+		if (this.recordsService != null && this.runSession != null && this.inputDelay.checkFinished())
+			this.recordsService.getGhost(records.RunMode.INFINITE).ifPresent(ghost ->
+					drawManager.drawGhostReplay(this, this.ship, ghost,
+							this.runSession.getActiveDurationMillis(System.nanoTime()), this.score));
 
 		for (ZigzagEnemyShip enemy : this.enemies)
 			drawManager.drawEntity(enemy, enemy.getPositionX(),

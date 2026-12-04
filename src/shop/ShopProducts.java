@@ -11,7 +11,17 @@ import java.util.List;
 public final class ShopProducts {
     private ShopProducts() { }
 
+    /** The full production catalog: upgrades, ships, then visual-only cosmetics. */
     public static List<ShopProduct> availableProducts() {
+        List<ShopProduct> products = new ArrayList<ShopProduct>(upgradesAndShips());
+        for (ShipCosmetic cosmetic : ShipCosmetic.values()) {
+            products.add(cosmetic.toProduct());
+        }
+        return Collections.unmodifiableList(products);
+    }
+
+    /** Upgrades and ships only, as sold before cosmetics were added. */
+    public static List<ShopProduct> upgradesAndShips() {
         List<ShopProduct> products = new ArrayList<ShopProduct>();
         for (PermanentUpgrade upgrade : PermanentUpgrade.values()) {
             for (int level = 1; level <= upgrade.getMaxLevel(); level++) {

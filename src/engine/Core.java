@@ -42,9 +42,11 @@ import screen.PlayerRecordsScreen;
 import campaign.CampaignStageData;
 import campaign.CampaignManager;
 import screen.SettingsScreen;
+import screen.ShipCustomization;
 import screen.ControlsSettingsScreen;
 import screen.GameplaySettingsScreen;
 import shop.ShopController;
+import shop.ShipCosmetic;
 import shop.ShopProduct;
 import shop.ShopProducts;
 import java.util.List;
@@ -240,7 +242,7 @@ public final class Core {
 							+ gameState.getShipsDestroyed() + " ships destroyed.");
 					currentScreen = new ScoreScreen(width, height, FPS, gameState,
 							false, recordsService.getCurrentRunUnlocks(), campaignComparison,
-							((GameScreen) currentScreen).getAccidentReport());
+							((GameScreen) currentScreen).getAccidentReport(), completedRun);
 					returnCode = frame.setScreen(currentScreen);
 					LOGGER.info("Closing score screen.");
 					break;
@@ -282,11 +284,16 @@ public final class Core {
 				}
 
 				case 13: {
-					currentScreen = new HangarScreen(width, height, FPS);
+					currentScreen = new HangarScreen(width, height, FPS, selectedShip, false);
 					frame.setScreen(currentScreen);
 					returnCode = 11;
 					break;
 				}
+				case ShopScreen.OPEN_COSMETICS_PREVIEW:
+					currentScreen = new HangarScreen(width, height, FPS, selectedShip, true);
+					frame.setScreen(currentScreen);
+					returnCode = 10;
+					break;
 				case 4:
 					currentScreen = new SettingsScreen(width, height, FPS);
 					returnCode = frame.setScreen(currentScreen);
@@ -321,7 +328,7 @@ public final class Core {
 				case 8:
 					// Infinite mode & score.
 					RunSession infiniteSession = new RunSession(UUID.randomUUID().toString(), records.RunMode.INFINITE);
-					recordsService.startRun(infiniteSession.getRunId());
+					recordsService.startRun(infiniteSession.getRunId(), true);
 					currentScreen = new InfiniteGameScreen(gameState, width, height,
 							FPS, infiniteSession);
 					LOGGER.info("Starting " + WIDTH + "x" + HEIGHT
@@ -567,6 +574,15 @@ public final class Core {
 			throw new IllegalStateException("Player assets have not been initialized.");
 		}
 		return shopController;
+	}
+
+	public static boolean ownsShipCosmetic(final ShipCosmetic cosmetic) {
+		return shopController != null && shopController.ownsCosmetic(cosmetic);
+	}
+
+	/** True when the cosmetic is owned and not taken off in the Hangar. */
+	public static boolean showsShipCosmetic(final ShipCosmetic cosmetic) {
+		return ownsShipCosmetic(cosmetic) && ShipCustomization.isEquipped(cosmetic);
 	}
 
 	/**

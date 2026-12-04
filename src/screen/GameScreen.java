@@ -208,6 +208,10 @@ public class GameScreen extends Screen {
     private int bulletsShot;
     /** Total ships destroyed by the player. */
     private int shipsDestroyed;
+    private final long activeMillisAtStageStart;
+    private int stageShotsFired;
+    private int stageShotsHit;
+    private boolean stageRecordSaved;
     /** Moment the game starts. */
     private long gameStartTime;
     /** Checks if the stage was cleared. */
@@ -423,13 +427,47 @@ public class GameScreen extends Screen {
         this.campaignUpgrades = campaignUpgrades;
 
 		this.runSession = runSession;
+		this.activeMillisAtStageStart = runSession == null ? 0L
+				: runSession.getActiveDurationMillis(System.nanoTime());
 		this.recordsService = Core.getRecordsService();
 		this.recordsEvents.subscribe(EnemyDefeatedEvent.class,
 				new GameplayEventListener<EnemyDefeatedEvent>() {
 			public void onEvent(final EnemyDefeatedEvent event) {
 				if (recordsService != null && !levelFinished)
 					recordsService.enemyDefeated(event.getRunId(),
-							event.getEventId());
+							event.getEventId(),
+							event.getEnemyType() == DefeatedEnemyType.BONUS);
+			}
+		});
+		// KAN-29: stage facts from the KAN-25 events drive Sharpshooter,
+		// Untouchable and Stage Pioneer. RecordsService counts each event ID once
+		// and ignores events for Infinite Mode runs.
+		this.recordsEvents.subscribe(ShotFiredEvent.class,
+				new GameplayEventListener<ShotFiredEvent>() {
+			public void onEvent(final ShotFiredEvent event) {
+				if (recordsService != null)
+					recordsService.shotFired(event.getRunId(), event.getEventId());
+			}
+		});
+		this.recordsEvents.subscribe(BulletMissedEvent.class,
+				new GameplayEventListener<BulletMissedEvent>() {
+			public void onEvent(final BulletMissedEvent event) {
+				if (recordsService != null)
+					recordsService.bulletMissed(event.getRunId(), event.getEventId());
+			}
+		});
+		this.recordsEvents.subscribe(PlayerHitEvent.class,
+				new GameplayEventListener<PlayerHitEvent>() {
+			public void onEvent(final PlayerHitEvent event) {
+				if (recordsService != null)
+					recordsService.playerHit(event.getRunId(), event.getEventId());
+			}
+		});
+		this.recordsEvents.subscribe(LevelCompletedEvent.class,
+				new GameplayEventListener<LevelCompletedEvent>() {
+			public void onEvent(final LevelCompletedEvent event) {
+				if (recordsService != null)
+					recordsService.stageCleared(event.getRunId(), event.getEventId());
 			}
 		});
 
@@ -814,8 +852,17 @@ public class GameScreen extends Screen {
             }
         }
 
-        if (this.levelFinished && this.runSession != null)
+        if (this.levelFinished && this.runSession != null) {
             this.runSession.stopActiveSegment(System.nanoTime());
+            if (!this.stageRecordSaved && this.customWaves == null) {
+                long activeEnd = this.runSession.getActiveDurationMillis(System.nanoTime());
+                this.runSession.recordStage(new records.StageRecord(this.level,
+                        Math.max(0L, activeEnd - this.activeMillisAtStageStart),
+                        Math.max(this.stageShotsFired, this.stageShotsHit), this.stageShotsHit,
+                        Math.max(0, this.shipsDestroyed - this.shipsDestroyedAtStart)));
+                this.stageRecordSaved = true;
+            }
+        }
     }
 
 	/**
@@ -888,6 +935,10 @@ public class GameScreen extends Screen {
 
 		drawManager.drawEntity(this.ship, this.ship.getPositionX(),
 				this.ship.getPositionY());
+		if (this.recordsService != null && this.runSession != null && this.inputDelay.checkFinished())
+			this.recordsService.getGhost(records.RunMode.CAMPAIGN).ifPresent(ghost ->
+					drawManager.drawGhostReplay(this, this.ship, ghost,
+							this.runSession.getActiveDurationMillis(System.nanoTime()), this.score));
 
         if (this.ship.isShieldActive() && !this.ship.isDestroyed()) {
             drawManager.drawShield(this, this.ship);
@@ -1090,6 +1141,7 @@ public class GameScreen extends Screen {
                 for (EnemyShip enemyShip : this.enemyShipFormation) {
                     if (!enemyShip.isDestroyed()
                             && checkCollision(bullet, enemyShip)) {
+                        this.stageShotsHit++;
                         recyclable.add(bullet);
                         if (!this.enemyShipFormation.hit(enemyShip))
                             break;
@@ -1133,6 +1185,7 @@ public class GameScreen extends Screen {
                 EnemyShip bonusShip = this.bonusEnemyManager.getShip();
                 if (!recyclable.contains(bullet) && this.bonusEnemyManager.isActive()
                         && checkCollision(bullet, bonusShip)) {
+                    this.stageShotsHit++;
                     recordEnemyDefeat(bonusShip);
                     floatingScoreHud.show(bonusShip);
                     this.score += this.bonusEnemyManager.destroy();
@@ -1161,6 +1214,7 @@ public class GameScreen extends Screen {
                 if (boss != null && !boss.isDefeated()
                         && !recyclable.contains(bullet)
                         && checkCollision(bullet, boss)) {
+                    this.stageShotsHit++;
                     damageBoss(getBossDamagePerBullet());
                     recyclable.add(bullet);
                 }
@@ -1623,9 +1677,11 @@ public class GameScreen extends Screen {
 				|| this.levelFinished)
 			return;
 		for (Bullet bullet : this.bullets) {
-			if (!priorBullets.contains(bullet) && !bullet.isEnemyBullet())
+			if (!priorBullets.contains(bullet) && !bullet.isEnemyBullet()) {
+				this.stageShotsFired++;
 				this.recordsEvents.publish(new ShotFiredEvent(
 						this.runSession.getRunId(), bullet.getFlightId()));
+			}
 		}
 	}
 

@@ -36,7 +36,7 @@ public final class ShopTestFixtures {
 
     /** Production upgrades above the existing preview-only unlock cards. */
     public static List<ShopProduct> previewProducts() {
-        List<ShopProduct> products = new ArrayList<ShopProduct>(ShopProducts.availableProducts());
+        List<ShopProduct> products = new ArrayList<ShopProduct>(ShopProducts.upgradesAndShips());
         products.removeIf(product -> product.getCategory() == Category.UNLOCKABLE);
         products.add(products().get(1));
         products.add(new ShopProduct("TEST_SHIP_B", "Ship B", Category.UNLOCKABLE, 650,
@@ -56,7 +56,7 @@ public final class ShopTestFixtures {
     }
 
     public static ShopController upgradeController(PlayerAssets assets, SaveFile save) {
-        return controller(assets, save, ShopProducts.availableProducts());
+        return controller(assets, save, ShopProducts.upgradesAndShips());
     }
 
     /** Only for the startup test's isolated JVM. */
