@@ -435,7 +435,39 @@ public class GameScreen extends Screen {
 			public void onEvent(final EnemyDefeatedEvent event) {
 				if (recordsService != null && !levelFinished)
 					recordsService.enemyDefeated(event.getRunId(),
-							event.getEventId());
+							event.getEventId(),
+							event.getEnemyType() == DefeatedEnemyType.BONUS);
+			}
+		});
+		// KAN-29: stage facts from the KAN-25 events drive Sharpshooter,
+		// Untouchable and Stage Pioneer. RecordsService counts each event ID once
+		// and ignores events for Infinite Mode runs.
+		this.recordsEvents.subscribe(ShotFiredEvent.class,
+				new GameplayEventListener<ShotFiredEvent>() {
+			public void onEvent(final ShotFiredEvent event) {
+				if (recordsService != null)
+					recordsService.shotFired(event.getRunId(), event.getEventId());
+			}
+		});
+		this.recordsEvents.subscribe(BulletMissedEvent.class,
+				new GameplayEventListener<BulletMissedEvent>() {
+			public void onEvent(final BulletMissedEvent event) {
+				if (recordsService != null)
+					recordsService.bulletMissed(event.getRunId(), event.getEventId());
+			}
+		});
+		this.recordsEvents.subscribe(PlayerHitEvent.class,
+				new GameplayEventListener<PlayerHitEvent>() {
+			public void onEvent(final PlayerHitEvent event) {
+				if (recordsService != null)
+					recordsService.playerHit(event.getRunId(), event.getEventId());
+			}
+		});
+		this.recordsEvents.subscribe(LevelCompletedEvent.class,
+				new GameplayEventListener<LevelCompletedEvent>() {
+			public void onEvent(final LevelCompletedEvent event) {
+				if (recordsService != null)
+					recordsService.stageCleared(event.getRunId(), event.getEventId());
 			}
 		});
 

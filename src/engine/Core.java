@@ -321,7 +321,7 @@ public final class Core {
 				case 8:
 					// Infinite mode & score.
 					RunSession infiniteSession = new RunSession(UUID.randomUUID().toString(), records.RunMode.INFINITE);
-					recordsService.startRun(infiniteSession.getRunId());
+					recordsService.startRun(infiniteSession.getRunId(), true);
 					currentScreen = new InfiniteGameScreen(gameState, width, height,
 							FPS, infiniteSession);
 					LOGGER.info("Starting " + WIDTH + "x" + HEIGHT
