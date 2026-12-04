@@ -68,7 +68,57 @@ class GhostOverlayTest {
         draw.drawGhostReplay(screen, player, ghost, 0, 0);
         int[] after = buffer.getRGB(x, y, player.getWidth(), player.getHeight(), null, 0, player.getWidth());
         assertArrayEquals(before, after, "the ghost label must not be drawn over the player ship");
+        Path dir = Path.of("out", "ghost-preview");
+        Files.createDirectories(dir);
+        ImageIO.write(buffer, "png", dir.resolve("right-edge.png").toFile());
         draw.completeDrawing(screen);
+    }
+
+    @Test
+    void replayFromWiderWindowIsVisibleAtTheCurrentRightEdge() throws Exception {
+        DrawManager draw = Core.getDrawManager();
+        for (int width : new int[] { 320, 432 }) {
+            Screen screen = new Screen(width, 490, 60);
+            Ship player = new Ship(20, 460);
+            GhostTrack ghost = new GhostTrack(GhostTrack.Mode.CAMPAIGN, "wide-recording", 100,
+                    new int[] { 5000 }, new int[] { 50 });
+            draw.initDrawing(screen);
+            BufferedImage buffer = currentBuffer();
+            int x = width - player.getWidth();
+            int y = player.getPositionY();
+            int[] before = buffer.getRGB(x, y, player.getWidth(), player.getHeight(), null, 0, player.getWidth());
+            draw.drawGhostReplay(screen, player, ghost, 0, 0);
+            int[] after = buffer.getRGB(x, y, player.getWidth(), player.getHeight(), null, 0, player.getWidth());
+            assertFalse(java.util.Arrays.equals(before, after), "ghost should be visible at the right edge");
+            draw.completeDrawing(screen);
+        }
+    }
+
+    @Test
+    void centeredOverlaysDoNotCoverRightEdgeGhostLabel() throws Exception {
+        DrawManager draw = Core.getDrawManager();
+        Screen screen = new Screen(432, 490, 60);
+        Ship player = new Ship(0, 460);
+        player.setPositionX(screen.getWidth() - player.getWidth());
+        GhostTrack ghost = new GhostTrack(GhostTrack.Mode.CAMPAIGN, "edge", 100,
+                new int[] { 100 }, new int[] { 50 });
+        Path dir = Path.of("out", "ghost-preview");
+        Files.createDirectories(dir);
+        for (int scene = 0; scene < 3; scene++) {
+            draw.initDrawing(screen);
+            draw.drawEntity(player, player.getPositionX(), player.getPositionY());
+            draw.drawGhostReplay(screen, player, ghost, 0, 120);
+            BufferedImage buffer = currentBuffer();
+            int[] bottomBefore = buffer.getRGB(0, 400, 432, 90, null, 0, 432);
+            if (scene == 0) draw.drawCountDown(screen, "Level 1", 3);
+            if (scene == 1) draw.drawSurvivalTimer(screen, 10);
+            if (scene == 2) draw.drawPaused(screen);
+            int[] bottomAfter = buffer.getRGB(0, 400, 432, 90, null, 0, 432);
+            assertArrayEquals(bottomBefore, bottomAfter, "center or top overlay must not cover the ghost label or ship");
+            ImageIO.write(buffer, "png", dir.resolve(new String[] {
+                    "countdown-composed.png", "timer-composed.png", "pause-composed.png" }[scene]).toFile());
+            draw.completeDrawing(screen);
+        }
     }
 
     private static BufferedImage currentBuffer() throws Exception {
