@@ -47,10 +47,10 @@ Design notes and acceptance details for 3.8–3.10 are in [Records extension des
 
 ## 4. Dependencies on Other Teams
 
-These are specific integration requests needed by our sub-requirements. Our team remains responsible only for the Records & Achievements System.
+At registration we listed three integration requests to other teams. In the final phase each team develops its own version of the game, so we implemented these integration points inside our own fork and no support from other teams is required.
 
-| Our sub-requirement | Support needed from other teams |
+| Our sub-requirement | Integration point (implemented by our team) |
 | --- | --- |
-| 3.7: Open the records screen | The team responsible for menu navigation connects a menu action to our screen’s open hook and handles return navigation. |
-| 3.6 and 3.8: Display unlock notifications and the ghost score difference | The team responsible for the gameplay interface provides a display hook or reserved area; our system supplies achievement notification and score-difference content. |
-| 3.1, 3.5, and 3.9: Count enemy defeats and stage clears | The teams modifying enemy behavior and level progression expose consistent defeat events (including whether the special ship was defeated) and stage-clear events, allowing our system to count each fact once and evaluate achievements. |
+| 3.7: Open the records screen | Our title menu opens `PlayerRecordsScreen`, and Escape or Space returns to the menu (KAN-17). |
+| 3.6 and 3.8: Display unlock notifications and the ghost score difference | Our gameplay screens draw queued unlock notifications and the ghost with its live score difference in areas we chose ourselves (KAN-18, KAN-28). |
+| 3.1, 3.5, and 3.9: Count enemy defeats and stage clears | Our fork publishes enemy-defeat events with stable IDs (including the special-ship flag) and stage-clear, hit and shot events, so each fact is counted once (KAN-16, KAN-25). |
