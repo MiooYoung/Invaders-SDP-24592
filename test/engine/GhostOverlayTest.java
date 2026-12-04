@@ -71,30 +71,6 @@ class GhostOverlayTest {
         draw.completeDrawing(screen);
     }
 
-    @Test
-    void outOfRangeGhostIsClampedIntoTheWindow() throws Exception {
-        DrawManager draw = Core.getDrawManager();
-        Screen screen = new Screen(432, 490, 60);
-        Ship player = new Ship(10, 460);
-        int maxX = 432 - player.getWidth();
-        assertEquals(maxX, DrawManager.ghostX(screen, player, 5000));
-        assertEquals(0, DrawManager.ghostX(screen, player, -40));
-        assertEquals(120, DrawManager.ghostX(screen, player, 120));
-        // Recorded at the right edge of the 448-wide window, replayed at 432.
-        assertEquals(maxX, DrawManager.ghostX(screen, player, 448 - player.getWidth()));
-
-        GhostTrack far = new GhostTrack(GhostTrack.Mode.CAMPAIGN, "far", 100,
-                new int[] { 5000 }, new int[] { 0 });
-        draw.initDrawing(screen);
-        BufferedImage buffer = currentBuffer();
-        int y = player.getPositionY();
-        int[] before = buffer.getRGB(maxX, y, player.getWidth(), player.getHeight(), null, 0, player.getWidth());
-        draw.drawGhostReplay(screen, player, far, 0, 0);
-        int[] after = buffer.getRGB(maxX, y, player.getWidth(), player.getHeight(), null, 0, player.getWidth());
-        assertFalse(java.util.Arrays.equals(before, after), "the clamped ghost is drawn at the right edge");
-        draw.completeDrawing(screen);
-    }
-
     private static BufferedImage currentBuffer() throws Exception {
         Field field = DrawManager.class.getDeclaredField("backBuffer");
         field.setAccessible(true);

@@ -355,7 +355,7 @@ public final class DrawManager {
         Composite previous = g.getComposite();
         try {
             g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.35f));
-            drawEntity(player, ghostX(screen, player, ghost.getPosition(index)), player.getPositionY());
+            drawEntity(player, ghost.getPosition(index), player.getPositionY());
         } finally {
             g.setComposite(previous);
         }
@@ -371,15 +371,6 @@ public final class DrawManager {
                 g.getFontMetrics().getHeight());
         g.setColor(Color.CYAN);
         g.drawString(label, x, baseline);
-    }
-
-    /**
-     * GhostTrack stores X without a window bound, so a recording from a wider
-     * window (or a damaged but accepted value) is clamped to the drawable range.
-     */
-    static int ghostX(final Screen screen, final Ship player, final int recordedX) {
-        int maxX = Math.max(0, screen.getWidth() - player.getWidth());
-        return Math.max(0, Math.min(recordedX, maxX));
     }
 
     static String ghostScoreLabel(final GhostTrack ghost, final long activeMillis, final int currentScore) {
