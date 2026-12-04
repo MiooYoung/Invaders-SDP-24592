@@ -2071,13 +2071,14 @@ public final class DrawManager {
                 screen.getHeight() - fontRegularMetrics.getHeight());
     }
 
-    /** Beat length of the team theme (140 BPM), used to animate the now-playing line. */
-    private static final long TEAM_THEME_BEAT_MILLIS = 60000L / 140;
+    /** Approximate beat length of the team theme, used to animate the now-playing line. */
+    private static final long TEAM_THEME_BEAT_MILLIS = 60000L / audio.TeamTheme.APPROXIMATE_BPM;
 
     /**
      * Draws the team-theme line (KAN-38) above the profile status: the text
-     * alternates red and gold on each beat while two ships bob beside it in
-     * opposite phase. The ships are skipped when the text leaves no room.
+     * alternates red and gold at roughly the track's tempo while two ships bob
+     * beside it in opposite phase. The animation is not synchronized with the
+     * audio clock. The ships are skipped when the text leaves no room.
      *
      * @param screen        Screen to draw on.
      * @param label         Text to show; nothing is drawn when null.

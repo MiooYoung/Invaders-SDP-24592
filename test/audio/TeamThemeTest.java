@@ -1,9 +1,7 @@
 package audio;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.BufferedInputStream;
@@ -19,28 +17,8 @@ import org.junit.jupiter.api.Test;
 
 import records.PersonalBestComparison;
 
-/** Track choice, celebration rule and bundled asset of the team theme (KAN-38). */
+/** Celebration rule and track asset of the team theme (KAN-38). */
 class TeamThemeTest {
-
-    @Test
-    void usesBundledLoopWhenNoLocalTrackIsInstalled() {
-        assertEquals(TeamTheme.BUNDLED_PATH, TeamTheme.resolvePath(path -> false));
-    }
-
-    @Test
-    void prefersLocalTrackWhenInstalled() {
-        assertEquals(TeamTheme.LOCAL_PATH,
-                TeamTheme.resolvePath(TeamTheme.LOCAL_PATH::equals));
-    }
-
-    @Test
-    void labelsTellLocalAndBundledTracksApart() {
-        String bundled = TeamTheme.nowPlayingLabel(TeamTheme.BUNDLED_PATH);
-        String local = TeamTheme.nowPlayingLabel(TeamTheme.LOCAL_PATH);
-        assertTrue(bundled.contains("Chinese Can Fly"));
-        assertTrue(local.contains("local"));
-        assertNotEquals(bundled, local);
-    }
 
     @Test
     void celebratesOnlyAStrictlyHigherPersonalBest() {
@@ -57,17 +35,18 @@ class TeamThemeTest {
     }
 
     @Test
-    void bundledLoopIsAMixerCompatibleWav() throws Exception {
-        InputStream raw = TeamTheme.class.getClassLoader()
-                .getResourceAsStream(TeamTheme.BUNDLED_PATH);
-        assertNotNull(raw, "bundled theme missing from the classpath");
+    void themeTrackIsAPlayablePcmWav() throws Exception {
+        InputStream raw = TeamTheme.class.getClassLoader().getResourceAsStream(TeamTheme.PATH);
+        assertNotNull(raw, "team theme missing from the classpath");
         try (AudioInputStream stream = AudioSystem.getAudioInputStream(
                 new BufferedInputStream(raw))) {
             AudioFormat format = stream.getFormat();
-            assertTrue(AudioMixer.FORMAT.matches(format),
-                    "bundled theme should already match the mixer format: " + format);
+            assertTrue(format.getEncoding() == AudioFormat.Encoding.PCM_SIGNED
+                    && format.getSampleSizeInBits() == 16, "expected 16-bit PCM: " + format);
+            assertTrue(AudioSystem.isConversionSupported(AudioMixer.FORMAT, format),
+                    "mixer cannot convert " + format);
             double seconds = stream.getFrameLength() / format.getFrameRate();
-            assertTrue(seconds > 20 && seconds < 40, "unexpected loop length " + seconds);
+            assertTrue(seconds > 20, "track unexpectedly short: " + seconds);
         }
     }
 }

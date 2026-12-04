@@ -25,7 +25,8 @@ public final class PlayerRecordsScreen extends Screen {
         super(width, height, fps);
         this.service = service;
         this.returnCode = 1;
-        this.nowPlaying = TeamTheme.nowPlayingLabel(TeamTheme.play());
+        TeamTheme.play();
+        this.nowPlaying = TeamTheme.NOW_PLAYING;
         this.openedAt = System.currentTimeMillis();
     }
 

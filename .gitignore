@@ -186,7 +186,3 @@ pip-log.txt
 out/
 log
 *.log
-
-# Local-only team theme track (KAN-38): never commit copyrighted recordings
-/res/audio/bgm/local/*
-!/res/audio/bgm/local/README.md
