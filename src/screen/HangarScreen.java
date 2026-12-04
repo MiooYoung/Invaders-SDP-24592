@@ -17,6 +17,8 @@ public class HangarScreen extends Screen {
     private final Cooldown selectionCooldown;
     private final Ship previewShip;
     private final boolean fromShop;
+    /** Keys 1 and 2 as seen on the previous frame; a toggle needs a fresh press. */
+    private final boolean[] toggleKeyHeld = new boolean[2];
 
     public HangarScreen(final int width, final int height, final int fps) {
         this(width, height, fps, ShipType.STANDARD, false);
@@ -42,6 +44,8 @@ public class HangarScreen extends Screen {
     @Override
     protected void update() {
         super.update();
+        boolean exhaustPressed = freshPress(0, KeyEvent.VK_1);
+        boolean decalPressed = freshPress(1, KeyEvent.VK_2);
 
         if (this.inputDelay.checkFinished()
                 && this.selectionCooldown.checkFinished()) {
@@ -55,8 +59,8 @@ public class HangarScreen extends Screen {
                 ShipCustomization.changeColor(1);
                 this.selectionCooldown.reset();
                 AudioManager.playSFX("audio/sfx/menu_move.wav");
-            } else if (toggleOwnedCosmetic(KeyEvent.VK_1, ShipCosmetic.USED_EXHAUST)
-                    || toggleOwnedCosmetic(KeyEvent.VK_2, ShipCosmetic.NOSE_DECAL)) {
+            } else if (toggleOwnedCosmetic(exhaustPressed, ShipCosmetic.USED_EXHAUST)
+                    || toggleOwnedCosmetic(decalPressed, ShipCosmetic.NOSE_DECAL)) {
                 this.selectionCooldown.reset();
                 AudioManager.playSFX("audio/sfx/menu_select.wav");
             } else if (this.inputManager.isKeyDown(KeyEvent.VK_ESCAPE)) {
@@ -69,8 +73,19 @@ public class HangarScreen extends Screen {
         draw();
     }
 
-    private boolean toggleOwnedCosmetic(final int key, final ShipCosmetic cosmetic) {
-        if (!this.inputManager.isKeyDown(key) || !Core.ownsShipCosmetic(cosmetic))
+    /**
+     * True only on the frame a key goes down, so holding 1 or 2 toggles a
+     * cosmetic once instead of every selection cooldown.
+     */
+    final boolean freshPress(final int slot, final int key) {
+        boolean down = this.inputManager.isKeyDown(key);
+        boolean fresh = down && !this.toggleKeyHeld[slot];
+        this.toggleKeyHeld[slot] = down;
+        return fresh;
+    }
+
+    private boolean toggleOwnedCosmetic(final boolean pressed, final ShipCosmetic cosmetic) {
+        if (!pressed || !Core.ownsShipCosmetic(cosmetic))
             return false;
         ShipCustomization.toggleEquipped(cosmetic);
         return true;
