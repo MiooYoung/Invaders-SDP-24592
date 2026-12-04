@@ -1,7 +1,7 @@
 # Kanban 流动与质量实践复盘 / Kanban Flow and Quality Review (KAN-21)
 
-> **状态 / Status：中期版本 / Interim.** 初版数据截至 2026-12-04 02:00，第 2–4 节已于 2026-12-04 14:00（Asia/Seoul）更新。KAN-21 依赖 KAN-19（集成候选版本的构建与回归），KAN-19 仍为"待办"，因此集成回归部分待 KAN-19 完成后补充。
-> First drafted with data as of 2026-12-04 02:00; sections 2–4 updated at 2026-12-04 14:00 (Asia/Seoul). KAN-21 depends on KAN-19 (integration build and regression run), which is still To Do, so the integration-regression section must be refreshed once KAN-19 is done.
+> **状态 / Status：中期版本 / Interim.** 第 1 节数据截至 2026-12-04 02:00；第 2–4 节的"当前"数字和第 4 节的处理结果截至 2026-12-04 15:20（Asia/Seoul），02:00 的数字单独标注。KAN-21 依赖 KAN-19（集成候选版本的构建与回归），KAN-19 仍为"待办"，因此集成回归部分待 KAN-19 完成后补充。
+> Section 1 is as of 2026-12-04 02:00. The "current" figures in sections 2–4 and the outcomes in section 4 are as of 2026-12-04 15:20 (Asia/Seoul); 02:00 figures are labelled as such. KAN-21 depends on KAN-19 (integration build and regression run), which is still To Do, so the integration-regression section must be refreshed once KAN-19 is done.
 >
 > 来源 / Sources: Jira project KAN (38 work items, status changelog, time-tracking fields, comments) and the pull requests, reviews and comments of `clover0409/Invaders-SDP-24592` (#1–#32).
 > 样本很小（32 个 PR、7 名成员、约 11 周），下列数字只描述本项目发生了什么，不能当作因果证明。
@@ -11,7 +11,7 @@
 
 | 项目 / Item | 数值 / Value |
 | --- | --- |
-| 带初始估算的任务 / Tasks with an original estimate (in the description) | 25 of 30 tasks + 1 subtask |
+| 带初始估算的工作项 / Items with an original estimate (in the description) | 25：32 个普通任务中的 24 个 + 1 个子任务（另有 5 个长篇故事，不计）/ 25: 24 of 32 ordinary tasks + 1 subtask (the 5 epics are not counted) |
 | 估算合计 / Sum of estimates | 98 active person-hours |
 | 填写了 Jira 时间跟踪字段的工作项 / Items with Jira time-tracking fields filled in | **0 of 38** |
 | 工作日志 / Work logs | **0** |
@@ -26,16 +26,25 @@ Actual effort, waiting time and blocker causes were never recorded, so **estimat
   25 tasks had target dates from 2026-11-04 to 2026-12-08. By 12-04, 24 were past their target and none of those was done; due dates were later reset in bulk to 12-06 – 12-08.
 - **状态长期不动 / Statuses did not move:** 看板 11-03 建立后，到 11-25 之前没有任何状态变化，而同期 GitHub 上有 PR #14、#15、#16 在开发和评审。Jira 落后于实际工作。
   After the board was set up on 11-03, no status changed until 11-25, while PRs #14, #15 and #16 were being built and reviewed on GitHub. Jira lagged the real work.
-- **事后补录 / Recorded after the fact:** KAN-32–38 是 12-03 20:40 前后由 Mio 的账号补建的，用来记录已经合并（#5–#12、#14、#15）或正在进行（#18–#20）的工作；KAN-32、33、34 在同一分钟内创建并关闭，而对应的 PR #14、#15 早在 11-23、11-26 就已合并。同一时间截止日期也被批量修改。
-  KAN-32–38 were backfilled from Mio's account around 12-03 20:40 to record work that had already merged (#5–#12, #14, #15) or was in progress (#18–#20). KAN-32, 33 and 34 were created and closed in the same minute, although their PRs (#14, #15) had merged on 11-23 and 11-26. The bulk due-date change was made at the same time.
+- **事后补录 / Recorded after the fact:**
+  - KAN-31 于 2026-11-26 16:21 创建，12-03 20:40 前后才移到"完成"（对应 #16）。
+    KAN-31 was created on 2026-11-26 at 16:21 and moved to Done only around 12-03 20:40 (for #16).
+  - KAN-32–38 于 12-03 20:40 前后由 Mio 的账号补建。KAN-32、33、34 在同一分钟内创建并关闭，对应的工作早已合并：KAN-32 是 10 月合并的 3.1–3.7 基线（#5–#12），KAN-33 是 #14（11-23 合并），KAN-34 是 #15（11-26 合并）。KAN-35–37 对应当时仍在进行的 #20、#18、#19，KAN-38 是新任务。同一时间截止日期也被批量修改。
+    KAN-32–38 were created from Mio's account around 12-03 20:40. KAN-32, 33 and 34 were created and closed in the same minute for work that had long merged: KAN-32 is the October 3.1–3.7 baseline (#5–#12), KAN-33 is #14 (merged 11-23) and KAN-34 is #15 (merged 11-26). KAN-35–37 track #20, #18 and #19, then still open; KAN-38 was new work. The bulk due-date change was made at the same time.
 - **反复打开 / Reopened:** KAN-3（Done → To Do）、KAN-8（In Progress → Done → To Do，1 分钟内）、KAN-30（To Do → Done → To Do）。看起来是误操作或"完成"标准不清楚。
   KAN-3, KAN-8 (within one minute) and KAN-30 moved to Done and back. These look like misclicks or an unclear definition of done.
 - **卡片早于 PR 完成 / Cards closed before their PR merged:** 12-04 有 4 张卡（KAN-15、25、29、30）在对应 PR（#24、#31、#23、#32）合并前就被标为"完成"，同日按"卡片跟随 PR"改回"进行中"；另有 8 张卡的 PR 已合并但卡片仍未关闭，同日改为"完成"。
   On 12-04, four cards (KAN-15, 25, 29, 30) were marked Done before their PRs (#24, #31, #23, #32) merged and were moved back to In Progress the same day; eight cards whose PRs had already merged were still open and were moved to Done.
-- **在制品 / Work in progress:** 12-04 02:00 有 13 项"正在进行"（7 人，平均每人约 2 项）；同步后 14:00 为 10 项。没有设置 WIP 上限。
-  13 items were In Progress at 02:00 on 12-04 for 7 people (about 2 each); 10 after the 14:00 sync. There is no WIP limit.
-- **完成情况 / Done:** 12-04 02:00 时 38 项中 4 项完成、13 项进行中、21 项待办；14:00 同步后为 16 项完成、10 项进行中、12 项待办。
-  4 of 38 items were done at 02:00 on 12-04 (13 in progress, 21 to do); after the 14:00 sync, 16 done, 10 in progress, 12 to do.
+- **在制品 / Work in progress:** [KAN-1](https://mioyoung0428.atlassian.net/browse/KAN-1)（11-03）已经写明 WIP 政策：每人最多 1 项开发任务，开发中总量 ≤4，审查/测试 ≤3，阻塞的卡仍占在制品。三列看板没有自动限制，政策只靠团队自觉执行。实际遵守情况：
+  [KAN-1](https://mioyoung0428.atlassian.net/browse/KAN-1) (11-03) already defines a WIP policy: at most one development task per person, development WIP ≤4, review/testing WIP ≤3, and blocked cards still count. The three-column board does not enforce it automatically; it relies on the team. Adherence:
+  - 12-04 02:00：12 个任务 + 1 个长篇故事处于"正在进行"。TANZHAOKUN 3 项、sunchendi86 3 项、WEI JUNJIE 2 项、Mio 2 项，超过每人 1 项；12 项也超过开发 ≤4 与审查/测试 ≤3 的合计 7 项。
+    At 02:00: 12 tasks + 1 epic In Progress. TANZHAOKUN 3, sunchendi86 3, WEI JUNJIE 2 and Mio 2, above one per person; 12 also exceeds the combined 7 allowed (development 4 + review/testing 3).
+  - 12-04 15:20：8 个任务 + 1 个长篇故事。sunchendi86、WEI JUNJIE、hanjun HE、XU LINHAO 各 2 项，仍超过每人 1 项，总量 8 也超过 7。
+    At 15:20: 8 tasks + 1 epic. sunchendi86, WEI JUNJIE, hanjun HE and XU LINHAO have 2 each, still above one per person; the total of 8 also exceeds 7.
+  - 看板只有一个"正在进行"列，开发和审查/测试混在一起，因此无法分别检查 ≤4 和 ≤3 两个上限。
+    With one In Progress column, development and review/testing are mixed, so the ≤4 and ≤3 limits cannot be checked separately.
+- **完成情况 / Done:** 12-04 02:00 时 38 项中 4 项完成、13 项进行中、21 项待办；15:20 为 18 项完成、9 项进行中、11 项待办。
+  4 of 38 items were done at 02:00 on 12-04 (13 in progress, 21 to do); at 15:20, 18 done, 9 in progress, 11 to do.
 
 ## 3. PR 流动 / Pull request flow
 
@@ -46,16 +55,20 @@ Actual effort, waiting time and blocker causes were never recorded, so **estimat
 | 功能 / Features | #14, #15, #16 | 278 h, 182 h, 158 h | 278 h, 120 h, 144 h |
 | 功能 / Features（11-25 – 11-30 开 / opened） | #17, #18, #19, #21, #22 | 215 h, 184 h, 184 h, 85 h, 73 h | 133 h, 124 h, 138 h, 4 h, 73 h |
 | 期末冲刺 / Final sprint（12-03 – 12-04 开 / opened） | #25, #29, #31 | 8 h, 1 h, 2 h | 7 h, 1 h, 合并前无 / none before merge |
-| 仍开放 / Still open（12-04 14:00） | #20, #23, #24, #26, #27, #28, #32 | — | 1 – 138 h（#20: 138 h；12-03 后开的: 1 – 8 h） |
+| 仍开放 / Still open（12-04 15:20） | #20, #23, #24, #26, #27, #28, #32 | — | 1 – 138 h（#20: 138 h；12-03 后开的: 1 – 8 h） |
 
 - 11 月的功能 PR 平均要等 **5 – 6 天** 才收到第一条他人反馈；收到反馈后通常很快就合并或修改。等待评审是周期时间里最长的部分。期末冲刺期间（12-03 起）首次反馈缩短到 **1 – 8 小时**。
   Feature PRs opened in November waited **5 – 6 days** for the first non-author feedback; once feedback arrived, merging or fixing followed quickly. Waiting for review was the longest part of the cycle time. In the final sprint (from 12-03) the first feedback came within **1 – 8 hours**.
+- 7 个仍开放的 PR 已连同评审修复一起放进整合 PR #33，等待合并。
+  The seven open PRs, with their review fixes, are bundled in integration PR #33, which is awaiting merge.
 - #31 在合并前没有收到非作者评审，是第一个这样合并的代码 PR（此前没有评审就合并的 #1–#3、#12、#13 都是文档、同步或回滚）。
   #31 merged without non-author review, the first code PR to do so (the earlier unreviewed merges, #1–#3, #12 and #13, were docs, sync or a revert).
 - 没有他人反馈就合并的：#1、#2、#3、#12、#13（文档、同步、回滚）。#2 合并后 24 分钟就被 #3 回滚。所有代码 PR（#5–#11、#14–#16）合并前都至少有一位非作者评审。
   Merged without non-author feedback: #1, #2, #3, #12, #13 (docs, sync, revert). #2 was reverted by #3 24 minutes after merging. Every code PR (#5–#11, #14–#16) had at least one non-author reviewer before merging.
 
 ## 4. 评审发现与缺陷 / Review findings and defects
+
+处理结果截至 2026-12-04 15:20。 / Outcomes as of 2026-12-04 15:20.
 
 | 来源 / Where | 发现 / Finding | 类型 / Kind | 结果 / Outcome |
 | --- | --- | --- | --- |
@@ -93,8 +106,8 @@ There is no bug issue type in Jira, so **regression defects found after merging 
    Evidence: #18 and #19 carried duplicate #15 commits and conflicted (section 4). After the PR you depend on merges, rebase onto the latest `main` before continuing.
 5. **保留"非作者评审后才合并" / Keep non-author review before merging.** 依据：评审发现了真实缺陷（#19 档案兼容）和被削弱的测试（#20）；唯一未经评审的回滚发生在无评审的 #2 上（第 3、4 节）。限制：样本中评审发现的问题都比较小。
    Evidence: reviews caught a real defect (#19 profile compatibility) and weakened tests (#20); the only revert followed the unreviewed #2 (sections 3, 4). Limit: the issues found were all small.
-6. **设置 WIP 上限 / Set a WIP limit.** 依据：13 项同时进行，24 项超过目标日期（第 2 节）。建议每人最多 2 项"进行中"。限制：没有工时数据，无法证明 WIP 是延期的原因。
-   Evidence: 13 items in progress at once and 24 past target (section 2). Suggest at most 2 in progress per person. Limit: without effort data we cannot show WIP caused the delays.
+6. **执行已有的 KAN-1 WIP 政策 / Enforce the existing KAN-1 WIP policy.** 依据：政策写明每人 1 项、开发 ≤4、审查/测试 ≤3，但 02:00 与 15:20 两个时间点都有 4 人超过每人 1 项，总量也超过上限（第 2 节）。做法：把"正在进行"拆成"开发中"和"审查/测试"两列，并在 Jira 看板上设置列上限，使这两个限制可以被看到和检查；不另定新的上限。限制：没有工时数据，无法证明超出 WIP 是延期的原因。
+   Evidence: the policy sets one per person, development ≤4 and review/testing ≤3, yet at both 02:00 and 15:20 four people were above one item and the total exceeded the limits (section 2). Split In Progress into Development and Review/Testing columns and set Jira column limits so both limits are visible and checkable; no new limit is proposed. Limit: without effort data we cannot show that exceeding WIP caused the delays.
 7. **为不稳定测试开一张卡 / Open a card for the flaky test.** 依据：关机压力测试在 Windows 上偶发失败，目前没有工作项跟踪（第 4 节）。
    Evidence: the shutdown stress test intermittently fails on Windows and no work item tracks it (section 4).
 
