@@ -341,7 +341,9 @@ public final class DrawManager {
         g.setFont(fontRegular);
         int width = g.getFontMetrics().stringWidth(label);
         int x = Math.max(4, screen.getWidth() - width - 8);
-        int baseline = screen.getHeight() - 8;
+        // Sit on the row above the player ship so the label never covers the
+        // ship or the ghost when the player moves to the right edge.
+        int baseline = player.getPositionY() - g.getFontMetrics().getDescent() - 4;
         g.setColor(new Color(0, 0, 0, 180));
         g.fillRect(x - 3, baseline - g.getFontMetrics().getAscent(), width + 6,
                 g.getFontMetrics().getHeight());

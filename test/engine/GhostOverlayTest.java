@@ -52,6 +52,25 @@ class GhostOverlayTest {
         }
     }
 
+    @Test
+    void labelDoesNotCoverThePlayerAtTheRightEdge() throws Exception {
+        DrawManager draw = Core.getDrawManager();
+        Screen screen = new Screen(432, 490, 60);
+        Ship player = new Ship(0, 460);
+        player.setPositionX(432 - player.getWidth() - 2);
+        GhostTrack ghost = new GhostTrack(GhostTrack.Mode.CAMPAIGN, "edge", 99999,
+                new int[] { 10 }, new int[] { 0 });
+        draw.initDrawing(screen);
+        draw.drawEntity(player, player.getPositionX(), player.getPositionY());
+        BufferedImage buffer = currentBuffer();
+        int x = player.getPositionX(), y = player.getPositionY();
+        int[] before = buffer.getRGB(x, y, player.getWidth(), player.getHeight(), null, 0, player.getWidth());
+        draw.drawGhostReplay(screen, player, ghost, 0, 0);
+        int[] after = buffer.getRGB(x, y, player.getWidth(), player.getHeight(), null, 0, player.getWidth());
+        assertArrayEquals(before, after, "the ghost label must not be drawn over the player ship");
+        draw.completeDrawing(screen);
+    }
+
     private static BufferedImage currentBuffer() throws Exception {
         Field field = DrawManager.class.getDeclaredField("backBuffer");
         field.setAccessible(true);
