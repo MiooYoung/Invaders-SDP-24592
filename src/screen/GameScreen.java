@@ -935,6 +935,10 @@ public class GameScreen extends Screen {
 
 		drawManager.drawEntity(this.ship, this.ship.getPositionX(),
 				this.ship.getPositionY());
+		if (this.recordsService != null && this.runSession != null && this.inputDelay.checkFinished())
+			this.recordsService.getGhost(records.RunMode.CAMPAIGN).ifPresent(ghost ->
+					drawManager.drawGhostReplay(this, this.ship, ghost,
+							this.runSession.getActiveDurationMillis(System.nanoTime()), this.score));
 
         if (this.ship.isShieldActive() && !this.ship.isDestroyed()) {
             drawManager.drawShield(this, this.ship);
